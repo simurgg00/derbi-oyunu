@@ -177,6 +177,25 @@ img{max-width:100%}
 .card .gifts{gap:3px;padding:3px 4px}
 .card .sc{grid-row:2;font-size:32px;min-width:32px}
 .card{padding-block:5px;row-gap:3px}
+/* ekranı doldur: dikey ve yatay */
+body{padding:6px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;overflow-x:hidden}
+.app{max-width:none;flex:none;margin:0 auto}
+.lane{height:var(--lh,76px)}
+.app.land{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:10px;row-gap:8px;grid-template-rows:repeat(6,auto) 1fr;align-items:start}
+.app.land>*{grid-column:2;min-width:0}
+.app.land>.lanes{grid-column:1;grid-row:1/span 7}
+.app.land .lrow{gap:4px;flex-wrap:nowrap}
+.app.land .lg{gap:1px}
+.app.land .lg .gift{width:19px;height:19px}
+.app.land .lg em{font-size:12px;letter-spacing:0}
+.app.land .lrow .val{font-size:14px;white-space:nowrap}
+.app.land .legend{padding:6px 5px}
+.app.land>.demo-tag{justify-self:center;text-align:center;line-height:1.1;font-size:10px}
+.app.land{row-gap:6px}
+.app.land>.sup-h{margin-top:0}
+#btnSet{opacity:.7}
+body.yatay #btnSet{left:auto;right:8px}
+body.yatay #btnFull{right:110px!important}
 </style>
 </head>
 <body>
@@ -417,7 +436,8 @@ function fx(t,n){
   if(now-lastFx[t]<260)return;
   lastFx[t]=now;
   const pitch=$('#pitch'+t),run=pitch.querySelector('.runner');
-  const pr=pitch.getBoundingClientRect(),rr=run.getBoundingClientRect();
+  const r0=pitch.getBoundingClientRect(),r1=run.getBoundingClientRect(),k=r0.width/pitch.offsetWidth||1;
+  const pr={left:r0.left/k,width:r0.width/k,height:r0.height/k},rr={left:r1.left/k};
   const ball=document.createElement('i');ball.className='shotball';
   ball.style.top=(pr.height/2+12)+'px';
   pitch.appendChild(ball);
@@ -545,7 +565,7 @@ demoLoop();
     'tiktok':[1,0],'buket':[1,1],'bouquet':[1,1],
     'gül':[2,0],'rose':[2,0],'parfüm':[2,1],'perfume':[2,1],
     'beni sev':[3,0],'love me':[3,0],'lol':[3,1],
-    'dondurma külahı':[4,0],'ice cream cone':[4,0],'minik allık':[4,1]
+    'dondurma külahı':[4,0],'ice cream cone':[4,0],'ıce cream cone':[4,0],'minik allık':[4,1]
   };
   const tag=document.createElement('div');tag.className='demo-tag';tag.id='conn';tag.textContent='SUNUCUYA BAĞLANIYOR';
   document.querySelector('.app').appendChild(tag);
@@ -611,15 +631,46 @@ demoLoop();
 (()=>{
   const b=document.getElementById('btnFull'),el=document.documentElement,app=document.querySelector('.app');
   if(!el.requestFullscreen){b.hidden=true;return}
-  const fit=()=>{
-    app.style.zoom='';
-    if(!document.fullscreenElement)return;
-    const z=Math.min((innerWidth-32)/app.offsetWidth,(innerHeight-20)/app.offsetHeight);
-    app.style.zoom=z;
-  };
   b.addEventListener('click',()=>el.requestFullscreen({navigationUI:'hide'}).catch(()=>{}));
-  document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement;setTimeout(fit,300)});
-  addEventListener('resize',()=>setTimeout(fit,300));
+  document.addEventListener('fullscreenchange',()=>{
+    const on=!!document.fullscreenElement,set=document.getElementById('btnSet');
+    b.hidden=on;
+    // H tuşu gibi: tam ekranda Ayarlar düğmesi ve paneli gizlenir
+    set.hidden=on;
+    if(on){document.getElementById('panel').hidden=true;set.textContent='Ayarlar'}
+  });
+})();
+</script>
+<script>
+(()=>{
+  const app=document.querySelector('.app');
+  const fit=()=>{
+    const vw=document.documentElement.clientWidth,vh=innerHeight;
+    if(!vw||!vh)return;
+    const land=vw>vh,aw=vw-12,ah=vh-12;
+    app.classList.toggle('land',land);document.body.classList.toggle('yatay',land);
+    app.style.zoom=1;
+    let w=land?780:400;
+    app.style.width=w+'px';app.style.setProperty('--lh','76px');
+    if(land){
+      const h=Math.max(app.offsetHeight,Math.min(w*ah/aw,590));
+      app.style.setProperty('--lh',Math.max(76,(h-32)/5)+'px');
+      w=Math.max(w,Math.min(app.offsetHeight*aw/ah,1000));
+      app.style.width=w+'px';
+    }else{
+      const extra=w*ah/aw-app.offsetHeight;
+      if(extra>0)app.style.setProperty('--lh',Math.min(130,76+extra/5)+'px');
+      else{w=Math.min(560,app.offsetHeight*aw/ah);app.style.width=w+'px'}
+    }
+    app.style.zoom=Math.min(aw/app.offsetWidth,ah/app.offsetHeight);
+  };
+  let t,son='';const later=()=>{if(t)return;t=setTimeout(()=>{t=0;const k=[innerWidth,innerHeight,app.offsetHeight].join();if(k!==son){fit();son=[innerWidth,innerHeight,app.offsetHeight].join()}},200)};
+  addEventListener('resize',later);
+  document.addEventListener('fullscreenchange',later);
+  const mo=new MutationObserver(later);
+  ['sups','demoTag','leader'].forEach(i=>mo.observe(document.getElementById(i),{childList:true,subtree:true,characterData:true,attributes:i==='demoTag'}));
+  if(document.fonts)document.fonts.ready.then(fit);
+  fit();
 })();
 </script>
 </body>
