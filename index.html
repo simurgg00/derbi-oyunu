@@ -271,6 +271,7 @@ body.yatay #btnFull{right:110px!important}
     <div class="row"><label for="dur">Tur süresi</label>
       <select id="dur"><option value="60">1 dk</option><option value="120">2 dk</option><option value="180" selected>3 dk</option><option value="300">5 dk</option></select></div>
     <div class="row"><label for="big">Büyük hediye kaç gol</label><input type="number" id="big" min="2" max="99" value="5"></div>
+    <div class="row"><label for="rm">Yatayda sağdan boşluk (oyunu sola çeker)</label><input type="range" id="rm" min="0" max="30" value="14"></div>
     <div class="btns">
       <button class="b" id="bEnd" type="button">Turu bitir</button>
       <button class="b" id="bReset" type="button">Turu sıfırla</button>
@@ -685,10 +686,15 @@ demoLoop();
 <script>
 (()=>{
   const app=document.querySelector('.app');
+  const rmEl=document.getElementById('rm');
+  try{const sv=localStorage.getItem('derbiRM');if(sv!==null&&sv!=='')rmEl.value=sv}catch(_){}
   const fit=()=>{
     const vw=document.documentElement.clientWidth,vh=innerHeight;
     if(!vw||!vh)return;
-    const land=vw>vh,aw=vw-12,ah=vh-12;
+    const land=vw>vh,ah=vh-12;
+    const rm=land?Math.max(0,Math.min(30,+rmEl.value||0))/100:0;
+    document.body.style.paddingRight=(6+vw*rm)+'px';
+    const aw=vw-12-vw*rm;
     app.classList.toggle('land',land);document.body.classList.toggle('yatay',land);
     app.style.zoom=1;
     let w=land?780:400;
@@ -711,6 +717,7 @@ demoLoop();
   const mo=new MutationObserver(later);
   ['sups','demoTag','leader'].forEach(i=>mo.observe(document.getElementById(i),{childList:true,subtree:true,characterData:true,attributes:i==='demoTag'}));
   if(document.fonts)document.fonts.ready.then(fit);
+  rmEl.addEventListener('input',()=>{try{localStorage.setItem('derbiRM',rmEl.value)}catch(_){}fit();son=[innerWidth,innerHeight,app.offsetHeight].join()});
   fit();
 })();
 </script>
