@@ -70,7 +70,8 @@ function norm(d) {
   return {
     id: d.giftId ?? gd.id,
     name: d.giftName || gd.giftName || '',
-    type: d.giftType ?? gd.giftType,
+    type: d.giftType ?? gd.giftType ?? d.gift?.type,
+    group: String(d.groupId ?? ''),
     count: Number(d.repeatCount) || 1,
     end: !!d.repeatEnd,
     diamonds: d.diamondCount ?? gd.diamondCount ?? 0,
@@ -90,15 +91,20 @@ const streaks = new Map();
 function onGift(raw) {
   const g = norm(raw);
   let n = g.count;
-  if (g.type === 1) {
-    // seri hediye: her olayda toplam sayı artar, farkı gönder
-    const key = g.uid + ':' + g.id;
-    const last = streaks.get(key) || 0;
+  const group = g.group && g.group !== '0' ? g.group : '';
+  // seri hediye (ya da türü okunamayan): aynı seri birden çok mesaj yollar, sadece farkı say
+  if (g.type === 1 || g.type === undefined || group) {
+    const now = Date.now();
+    const key = g.uid + ':' + g.id + ':' + group;
+    const old = streaks.get(key);
+    const last = old && now - old.at < 30000 ? old.count : 0;
     n = g.count >= last ? g.count - last : g.count;
-    if (g.end) streaks.delete(key);
-    else streaks.set(key, g.count);
-    if (streaks.size > 2000) streaks.clear();
+    // seri numarası yoksa bitince sil; varsa tekrar gelen bitiş mesajı sayılmasın diye sakla
+    if (g.end && !group) streaks.delete(key);
+    else streaks.set(key, { count: Math.max(g.count, group ? last : 0), at: now });
+    if (streaks.size > 2000) streaks.delete(streaks.keys().next().value);
   }
+  console.log(`gelen: ${g.name || g.id} tür=${g.type} sayı=${g.count} bitti=${g.end} seri=${group || '-'} eklenen=${n}`);
   if (n <= 0) return;
   broadcast({
     type: 'gift',
