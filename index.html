@@ -606,7 +606,7 @@ demoLoop();
     'tiktok':[1,0],'buket':[1,1],'bouquet':[1,1],
     'gül':[2,0],'rose':[2,0],'parfüm':[2,1],'perfume':[2,1],
     'beni sev':[3,0],'love me':[3,0],'lol':[3,1],
-    'dondurma külahı':[4,0],'ice cream cone':[4,0],'ıce cream cone':[4,0],'minik allık':[4,1],  '#5655':[2,0],'#5269':[1,0]
+    'dondurma külahı':[4,0],'ice cream cone':[4,0],'ıce cream cone':[4,0],'minik allık':[4,1],  '#5655':[2,0],'#5269':[1,0],'#5658':[2,1],'#5827':[4,0],'#1473098':[3,1],'#1473095':[0,1],'#1473096':[4,1],'rage mode':[0,1],'tiny blush':[4,1]
   };
   const tag=document.createElement('div');tag.className='demo-tag';tag.id='conn';tag.textContent='SUNUCUYA BAĞLANIYOR';
   document.querySelector('.app').appendChild(tag);
@@ -627,14 +627,18 @@ demoLoop();
 
   function onGift(m){
     const k=key(m.name)||('#'+m.id);
-    const hit=map[k]||ALIAS[k];
+    const idk='#'+m.id;
+    /* sıra: elle atanan, hediye numarası, hediye adı (ı/i farkı yok sayılır) */
+    const fold=s=>s.replace(/ı/g,'i');
+    const byName=Object.keys(ALIAS).find(a=>fold(a)===fold(k));
+    const hit=map[k]||ALIAS[idk]||(byName&&ALIAS[byName]);
     const n=Math.max(1,Math.min(999,Math.trunc(+m.count)||1));
     if(!hit){
       const u=unk.get(k);
       if(u){u.count+=n;
         const row=[...document.querySelectorAll('#unk .unkr')].find(r=>r.dataset.k===k);
         if(row)row.querySelector('span').textContent=(u.name||k)+' ×'+u.count;
-      }else{unk.set(k,{name:m.name,count:n});renderUnk()}
+      }else{unk.set(k,{name:(m.name||'adsız')+' (no '+m.id+')',count:n});renderUnk()}
       return;
     }
     addGoals(hit[0],m.user||'İzleyici',n*(hit[1]?S.big:1),{avatar:m.avatar});
