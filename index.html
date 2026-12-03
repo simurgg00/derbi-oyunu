@@ -60,7 +60,7 @@ h1{margin:0;font:400 42px/.95 var(--f-display);text-transform:uppercase;letter-s
   background:linear-gradient(100deg,var(--tint),#080c18 92%);border:1px solid rgba(255,255,255,.07);min-width:0
 }
 .nm{grid-column:1;display:flex;align-items:center;gap:6px;min-width:0;font:800 15px/1 var(--f-body);text-transform:uppercase}
-.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.02}
 .gifts{grid-column:1;grid-row:2;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border-radius:8px;padding:3px 6px;width:max-content}
 .gifts b{font:800 13px/1 var(--f-body);letter-spacing:.05em}
 .gift{display:inline-grid;place-items:center;width:26px;height:26px}
@@ -171,6 +171,12 @@ button.b:active{transform:translateY(1px)}
 .unkr span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
 img{max-width:100%}
+/* takım adı tam genişlikte, tek satırda */
+.card .nm{grid-column:1/3;grid-row:1;font-size:15px;gap:5px}
+.card .nm span{white-space:nowrap;overflow-wrap:normal}
+.card .gifts{gap:3px;padding:3px 4px}
+.card .sc{grid-row:2;font-size:32px;min-width:32px}
+.card{padding-block:5px;row-gap:3px}
 </style>
 </head>
 <body>
@@ -247,11 +253,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let _u=0;const uid=()=>'u'+(++_u);
 
 const TEAMS=[
-  {id:0,name:'KIRMIZI-YEŞİL', code:'KY',c1:'#d3202f',c2:'#12804a',tint:'#0e4a2b',ring:'#2ecc71'},
-  {id:1,name:'SİYAH-BEYAZ',   code:'SB',c1:'#f2f2f2',c2:'#15151a',tint:'#2b2e38',ring:'#ffffff'},
-  {id:2,name:'SARI-KIRMIZI',  code:'SK',c1:'#f2c418',c2:'#d3202f',tint:'#8c1020',ring:'#ff5a4d'},
-  {id:3,name:'SARI-LACİVERT', code:'SL',c1:'#f2d21a',c2:'#0f2a78',tint:'#12307a',ring:'#f2d21a'},
-  {id:4,name:'BORDO-MAVİ',    code:'BM',c1:'#7a1a3a',c2:'#4aa3df',tint:'#561232',ring:'#4aa3df'}
+  {id:0,name:'AMEDSPOR', code:'AMD',c1:'#d3202f',c2:'#12804a',tint:'#0e4a2b',ring:'#2ecc71'},
+  {id:1,name:'BEŞİKTAŞ',   code:'BJK',c1:'#f2f2f2',c2:'#15151a',tint:'#2b2e38',ring:'#ffffff'},
+  {id:2,name:'GALATASARAY',  code:'GS',c1:'#f2c418',c2:'#d3202f',tint:'#8c1020',ring:'#ff5a4d'},
+  {id:3,name:'FENERBAHÇE', code:'FB',c1:'#f2d21a',c2:'#0f2a78',tint:'#12307a',ring:'#f2d21a'},
+  {id:4,name:'TRABZONSPOR',    code:'TS',c1:'#7a1a3a',c2:'#4aa3df',tint:'#561232',ring:'#4aa3df'}
 ];
 const KEYS_S='qwert',KEYS_B='asdfg';
 const NAMES=['Yıldız','kara_deniz','Mert','gece.kusu','Ayşe','tolga35','Efe','nehir_07','Okan','Selin','bora42','Derya','Cem','mavi.ruzgar'];
@@ -321,7 +327,7 @@ function applyNames(){
   document.querySelectorAll('.tc').forEach(e=>{e.textContent=TEAMS[+e.dataset.t].code});
 }
 try{
-  const sv=JSON.parse(localStorage.getItem('derbiNames')||'null');
+  const sv=JSON.parse(localStorage.getItem('derbiNames2')||'null');
   if(Array.isArray(sv))sv.forEach((n,i)=>{if(TEAMS[i]&&typeof n==='string'&&n.trim()){TEAMS[i].name=n.slice(0,16);TEAMS[i].code=abbr(n)}});
 }catch(_){}
 $('#names').innerHTML=TEAMS.map(t=>`<input type="text" maxlength="16" data-t="${t.id}" value="${esc(t.name)}" aria-label="Takım ${t.id+1} ismi">`).join('');
@@ -330,7 +336,7 @@ $('#names').addEventListener('input',e=>{
   t.name=i.value.trim().toLocaleUpperCase('tr')||DEF[t.id];
   t.code=abbr(t.name);
   applyNames();render();
-  try{localStorage.setItem('derbiNames',JSON.stringify(TEAMS.map(x=>x.name)))}catch(_){}
+  try{localStorage.setItem('derbiNames2',JSON.stringify(TEAMS.map(x=>x.name)))}catch(_){}
 });
 applyNames();
 
@@ -600,5 +606,21 @@ demoLoop();
 })();
 </script>
 
+<button id="btnFull" type="button" style="position:fixed;right:10px;bottom:10px;z-index:50;background:#f5c542;color:#070b16;border:0;border-radius:999px;padding:12px 18px;font:800 16px/1 'Barlow Condensed',sans-serif">⛶ Tam ekran</button>
+<script>
+(()=>{
+  const b=document.getElementById('btnFull'),el=document.documentElement,app=document.querySelector('.app');
+  if(!el.requestFullscreen){b.hidden=true;return}
+  const fit=()=>{
+    app.style.zoom='';
+    if(!document.fullscreenElement)return;
+    const z=Math.min((innerWidth-32)/app.offsetWidth,(innerHeight-20)/app.offsetHeight);
+    app.style.zoom=z;
+  };
+  b.addEventListener('click',()=>el.requestFullscreen({navigationUI:'hide'}).catch(()=>{}));
+  document.addEventListener('fullscreenchange',()=>{b.hidden=!!document.fullscreenElement;setTimeout(fit,300)});
+  addEventListener('resize',()=>setTimeout(fit,300));
+})();
+</script>
 </body>
 </html>
