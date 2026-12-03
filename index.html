@@ -92,7 +92,8 @@ h1{margin:0;font:400 42px/.95 var(--f-display);text-transform:uppercase;letter-s
 }
 .runner svg.pl{width:28px;height:48px;display:block;overflow:visible}
 .runner .ball{position:absolute;left:23px;bottom:0;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #14171f}
-.crown{position:absolute;left:3px;top:-13px;width:22px;height:14px}
+.crown{position:absolute;left:6px;top:-9px;width:16px;height:10px;overflow:visible;z-index:2}
+.crown[hidden]{display:none}
 .legA,.legB,.armA,.armB{transform-box:view-box;animation:run .45s ease-in-out infinite alternate}
 .legA{transform-origin:10.5px 36px}
 .legB{transform-origin:17.5px 36px;animation-direction:alternate-reverse}
@@ -184,15 +185,54 @@ body{padding:6px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:
 .app.land{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:10px;row-gap:8px;grid-template-rows:repeat(6,auto) 1fr;align-items:start}
 .app.land>*{grid-column:2;min-width:0}
 .app.land>.lanes{grid-column:1;grid-row:1/span 7}
-.app.land .lrow{gap:4px;flex-wrap:nowrap}
-.app.land .lg{gap:1px}
-.app.land .lg .gift{width:19px;height:19px}
-.app.land .lg em{font-size:12px;letter-spacing:0}
-.app.land .lrow .val{font-size:14px;white-space:nowrap}
-.app.land .legend{padding:6px 5px}
+.app.land .lrow{flex-wrap:nowrap}
 .app.land>.demo-tag{justify-self:center;text-align:center;line-height:1.1;font-size:10px}
 .app.land{row-gap:6px}
 .app.land>.sup-h{margin-top:0}
+/* isimler ortada ve büyük */
+.card{grid-template-columns:auto auto;justify-content:center;column-gap:10px}
+.card .nm{justify-content:center;font-size:18px;gap:5px}
+.card .gifts{align-self:center}
+.card .sc{text-align:center;font-size:36px}
+/* yatay: dar sağ panel, geniş oyun alanı */
+.app.land{grid-template-columns:minmax(0,1fr) 250px;column-gap:8px}
+.app.land .lane{grid-template-columns:46% minmax(0,1fr)}
+.app.land .card{padding-inline:4px}
+.app.land .card .nm{font-size:21px}
+.app.land .bar{gap:3px}
+.app.land .live{font-size:11px;padding:4px 6px;gap:3px}
+.app.land .live::before{width:6px;height:6px}
+.app.land .chips{gap:2px}
+.app.land .chip{font-size:13px;padding:2px 3px 2px 2px;gap:1px}
+.app.land .chip svg{width:14px;height:14px}
+.app.land .head{gap:4px}
+.app.land h1{font-size:28px;white-space:nowrap}
+.app.land .timer b{font-size:34px}
+.app.land .timer small{font-size:12px}
+.app.land .leader{gap:5px;font-size:15px}
+.app.land .legend{padding:5px 3px;gap:4px}
+.app.land .lrow{justify-content:space-between;gap:2px}
+.app.land .lg{flex-direction:column;gap:1px}
+.app.land .lg .gift{width:25px;height:25px}
+.app.land .lg em{font-size:11px;line-height:1}
+.app.land .lrow .arr{display:none}
+.app.land .lrow .val{font-size:15px}
+.app.land .sup-h{font-size:13px;letter-spacing:.08em}
+.app.land .sups{gap:2px}
+.app.land .av{width:38px;height:38px;font-size:17px}
+.app.land .av i{right:-5px;width:15px;height:15px;font-size:10px;line-height:15px}
+.app.land .un{font-size:11px;line-height:1.1;white-space:normal;overflow-wrap:anywhere;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;min-height:37px}
+.app.land .sups{grid-template-columns:minmax(0,1fr);grid-auto-rows:30px;gap:3px;min-height:162px;align-content:start}
+.app.land .sup{flex-direction:row;gap:9px;background:var(--panel);border-radius:999px;padding:0 6px 0 3px}
+.app.land .sup .av{flex:none;width:28px;height:28px;border-width:2px;font-size:13px}
+.app.land .sup .av i{right:-6px;top:-3px;width:13px;height:13px;font-size:9px;line-height:13px}
+.app.land .sup .un{flex:1;min-width:0;text-align:left;display:-webkit-box;-webkit-line-clamp:2;min-height:0;white-space:normal;overflow-wrap:anywhere;overflow:hidden;font-size:13px;line-height:1.05}
+.app.land .sup{gap:7px}
+.app.land .sup .gp{flex:none;font-size:12px}
+.app.land .empty{grid-row:span 3}
+.app.land .leader .gap{white-space:nowrap;font-size:12px;padding:3px 5px}
+.app.land .gp{font-size:10px;padding:2px 3px;white-space:nowrap}
+#conn[hidden]{display:none}
 #btnSet{opacity:.7}
 body.yatay #btnSet{left:auto;right:8px}
 body.yatay #btnFull{right:110px!important}
@@ -303,7 +343,7 @@ function player(t){
   <path d="M8.5 6.5C9 2 19 2 19.5 6.5 17 4.5 11 4.5 8.5 6.5z" fill="#2a1a12"/>
   </svg>`;
 }
-const CROWN='<svg class="crown" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 12l2-9 5 5 3-7 3 7 5-5 2 9z" fill="#f5c542" stroke="#7a5a00" stroke-width="1"/></svg>';
+const CROWN='<svg class="crown" viewBox="0 0 18 11" aria-hidden="true"><path d="M2 11L1 2.5L5.5 6L9 0.5L12.5 6L17 2.5L16 11Z" fill="#f7cf52" stroke="#f7cf52" stroke-width="1" stroke-linejoin="round"/></svg>';
 function giftSVG(t,k){
   const id=uid();
   if(k===0){
@@ -409,7 +449,7 @@ function render(){
     if(sc.textContent!==String(S.goals[t.id])) sc.textContent=S.goals[t.id];
     const p=(S.phase==='over'&&S.winner===t.id)?1.1:S.goals[t.id]/denom;
     $('#pitch'+t.id).style.setProperty('--p',p.toFixed(3));
-    $('#crown'+t.id).hidden=!(top>0&&S.goals[t.id]===top);
+    $('#crown'+t.id).toggleAttribute('hidden',!(top>0&&S.goals[t.id]===top));
     $('#w'+t.id).textContent=S.wins[t.id];
   });
   const sorted=[...S.goals].sort((a,b)=>b-a);
@@ -602,6 +642,7 @@ demoLoop();
   function status(m){
     const names={connecting:'TİKTOK\'A BAĞLANIYOR',live:'CANLI BAĞLI',offline:'YAYIN BEKLENİYOR'};
     tag.textContent=(names[m.state]||m.state)+' · @'+m.user;
+    tag.hidden=m.state==='live';
     if(m.state==='live'&&S.demo){
       S.demo=false;
       document.getElementById('demo').checked=false;
@@ -619,7 +660,7 @@ demoLoop();
       let m;try{m=JSON.parse(ev.data)}catch(_){return}
       if(m.type==='status')status(m);else if(m.type==='gift')onGift(m);
     };
-    ws.onclose=()=>{tag.textContent='SUNUCUYA ULAŞILAMIYOR, YENİDEN DENENİYOR';setTimeout(open,wait);wait=Math.min(wait*2,15000)};
+    ws.onclose=()=>{tag.hidden=false;tag.textContent='SUNUCUYA ULAŞILAMIYOR, YENİDEN DENENİYOR';setTimeout(open,wait);wait=Math.min(wait*2,15000)};
     ws.onerror=()=>{try{ws.close()}catch(_){}};
   }
   if(location.protocol==='http:'||location.protocol==='https:')open();
