@@ -285,7 +285,7 @@ body.yatay #btnFull{right:110px!important}
     <div class="names" id="names"></div>
 
     <h3>TAKIM MÜZİKLERİ</h3>
-    <div class="row"><label for="mus">Önde olan takımın müziği çalsın</label><input type="checkbox" id="mus"></div>
+    <div class="row"><label for="mus">Müzik çalsın (takım ve bekleme)</label><input type="checkbox" id="mus"></div>
     <div class="row"><label for="vol">Ses</label><input type="range" id="vol" min="0" max="100" value="70"></div>
     <div class="slots" id="mslots"></div>
 
@@ -403,12 +403,15 @@ applyNames();
 /* takım müzikleri: mp3 dosyalarını sen yüklersin */
 const tracks={};let curM=-1;
 const aud=new Audio();aud.loop=true;aud.volume=.7;
-$('#mslots').innerHTML=TEAMS.map(t=>`<label class="slot"><span class="t"><span class="tn" data-t="${t.id}">${esc(t.name)}</span></span><input type="file" accept="audio/*" data-t="${t.id}"><span class="st" id="ms${t.id}">yok</span></label>`).join('');
+$('#mslots').innerHTML=TEAMS.map(t=>`<label class="slot"><span class="t"><span class="tn" data-t="${t.id}">${esc(t.name)}</span></span><input type="file" accept="audio/*" data-t="${t.id}"><span class="st" id="ms${t.id}">yok</span></label>`).join('')+'<label class="slot"><span class="t">BEKLEME MÜZİĞİ</span><input type="file" accept="audio/*" data-t="5"><span class="st" id="ms5">yok</span></label>';
 applyNames();
 function updateMusic(){
   if(!$('#mus').checked){aud.pause();curM=-1;return}
   const top=Math.max(...S.goals);
-  if(top<=0){aud.pause();curM=-1;return}
+  if(top<=0){ /* henüz gol yok: bekleme müziği (5 numaralı yuva) */
+    if(curM!==5){curM=5;if(tracks[5]){aud.src=tracks[5];aud.play().catch(()=>{})}else aud.pause()}
+    return;
+  }
   if(curM>=0&&S.goals[curM]===top)return;
   const li=S.goals.indexOf(top);
   if(li===curM)return;
@@ -432,7 +435,7 @@ function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('derbi-
 async function idbPut(t,blob){try{const db=await idbOpen();db.transaction('music','readwrite').objectStore('music').put(blob,'t'+t)}catch(_){}}
 (async()=>{try{
   const db=await idbOpen();
-  for(let t=0;t<5;t++){
+  for(let t=0;t<6;t++){
     const blob=await new Promise(res=>{const q=db.transaction('music').objectStore('music').get('t'+t);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)});
     if(blob instanceof Blob){tracks[t]=URL.createObjectURL(blob);$('#ms'+t).textContent='yüklendi'}
   }
