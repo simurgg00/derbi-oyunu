@@ -255,6 +255,8 @@ body.yatay #btnFull{right:110px!important}
   <div class="legend">
     <div class="lrow" id="lgS"></div>
     <div class="lrow" id="lgB"></div>
+    <div class="lrow"><span style="font-size:14px;white-space:nowrap">Yoruma takımını yaz</span><span class="arr">→</span><span class="val" style="white-space:nowrap">1 GOL</span></div>
+    <div class="lrow"><span style="font-size:14px;white-space:nowrap">Sonra 10 beğeni at</span><span class="arr">→</span><span class="val" style="white-space:nowrap">1 GOL</span></div>
   </div>
   <h2 class="sup-h">TURUN TARAFTARLARI</h2>
   <div class="sups" id="sups"></div>
@@ -298,7 +300,7 @@ body.yatay #btnFull{right:110px!important}
 
     <h3>YAYIN BAĞLANTISI</h3>
     <div class="keys">
-      Küçük hediye: <code>Q W E R T</code> tuşları (1 gol, sırayla 5 takım).<br>
+      Küçük hediye: <code>Q W E R T</code> tuşları (2 gol, sırayla 5 takım).<br>
       Büyük hediye: <code>A S D F G</code> tuşları.<br>
       Yayın aracı sayfa içine <code>postMessage({takim:0, kisi:"ad", adet:1})</code> gönderebilir. Takım 0 ile 4 arasındadır.<br>
       Ayarlar'ı kapatmak için sol alttaki <code>Kapat</code> düğmesine dokun. Bilgisayarda düğmeyi yayında gizlemek için <code>H</code> tuşu var.
@@ -319,6 +321,7 @@ const TEAMS=[
   {id:3,name:'FENERBAHÇE', code:'FB',c1:'#f2d21a',c2:'#0f2a78',tint:'#12307a',ring:'#f2d21a'},
   {id:4,name:'TRABZONSPOR',    code:'TS',c1:'#7a1a3a',c2:'#4aa3df',tint:'#561232',ring:'#4aa3df'}
 ];
+const SMALL=2; /* küçük hediye kaç gol */
 const KEYS_S='qwert',KEYS_B='asdfg';
 const NAMES=['Yıldız','kara_deniz','Mert','gece.kusu','Ayşe','tolga35','Efe','nehir_07','Okan','Selin','bora42','Derya','Cem','mavi.ruzgar'];
 const S={round:1,phase:'play',end:0,winner:-1,goals:[0,0,0,0,0],wins:[0,0,0,0,0],viewers:new Map(),dur:300,big:5,demo:true,bias:[1,1,1,1,1],dt:0};
@@ -373,9 +376,9 @@ $('#lanes').innerHTML=TEAMS.map(t=>`
   </div>
 </section>`).join('');
 $('#chips').innerHTML=TEAMS.map(t=>`<div class="chip">${crest(t,16)}<span id="w${t.id}">0</span></div>`).join('');
-$('#lgS').innerHTML=TEAMS.map(t=>`<span class="lg"><span class="gift" data-g="${t.id}-0"></span><em class="tc" data-t="${t.id}">${t.code}</em></span>`).join('')+'<span class="arr">→</span><span class="val">1 GOL</span>';
+$('#lgS').innerHTML=TEAMS.map(t=>`<span class="lg"><span class="gift" data-g="${t.id}-0"></span><em class="tc" data-t="${t.id}">${t.code}</em></span>`).join('')+'<span class="arr">→</span><span class="val">2 GOL</span>';
 $('#lgB').innerHTML=TEAMS.map(t=>`<span class="lg"><span class="gift" data-g="${t.id}-1"></span><em class="tc" data-t="${t.id}">${t.code}</em></span>`).join('')+'<span class="arr">→</span><span class="val" id="bigVal">5 GOL</span>';
-$('#test').innerHTML=TEAMS.map(t=>`<span class="tn" data-t="${t.id}">${esc(t.name)}</span><button class="b" type="button" data-t="${t.id}" data-k="0">+1</button><button class="b" type="button" data-t="${t.id}" data-k="1">+büyük</button>`).join('');
+$('#test').innerHTML=TEAMS.map(t=>`<span class="tn" data-t="${t.id}">${esc(t.name)}</span><button class="b" type="button" data-t="${t.id}" data-k="0">+2</button><button class="b" type="button" data-t="${t.id}" data-k="1">+büyük</button>`).join('');
 $('#slots').innerHTML=TEAMS.map(t=>[0,1].map(k=>`<label class="slot"><span class="gift" data-g="${t.id}-${k}"></span><span class="t"><span class="tc" data-t="${t.id}">${t.code}</span> ${k?'büyük':'küçük'}</span><input type="file" accept="image/*" data-g="${t.id}-${k}"></label>`).join('')).join('');
 refreshGifts();
 
@@ -549,7 +552,7 @@ function demoLoop(){
   if(S.phase==='play'){
     const sum=S.bias.reduce((a,b)=>a+b,0);let r=Math.random()*sum,t=0;
     while(t<4&&r>S.bias[t]){r-=S.bias[t];t++}
-    addGoals(t,NAMES[Math.floor(Math.random()*NAMES.length)],Math.random()<.16?S.big:1);
+    addGoals(t,NAMES[Math.floor(Math.random()*NAMES.length)],Math.random()<.16?S.big:SMALL);
   }
   S.dt=setTimeout(demoLoop,260+Math.random()*700);
 }
@@ -558,7 +561,7 @@ function seed(){
   for(let i=0;i<80;i++){
     const sum=S.bias.reduce((a,b)=>a+b,0);let r=Math.random()*sum,t=0;
     while(t<4&&r>S.bias[t]){r-=S.bias[t];t++}
-    addGoals(t,NAMES[Math.floor(Math.random()*NAMES.length)],Math.random()<.12?S.big:1,{quiet:true});
+    addGoals(t,NAMES[Math.floor(Math.random()*NAMES.length)],Math.random()<.12?S.big:SMALL,{quiet:true});
   }
 }
 
@@ -573,7 +576,7 @@ $('#bReset').addEventListener('click',()=>{if(S.phase==='play'){S.goals=[0,0,0,0
 $('#bSeason').addEventListener('click',()=>{S.wins=[0,0,0,0,0];S.round=0;if(S.phase==='play'){S.goals=[0,0,0,0,0];S.viewers.clear();S.round=1;startTimer();render()}});
 $('#test').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  addGoals(+b.dataset.t,'İzleyici',b.dataset.k==='1'?S.big:1);
+  addGoals(+b.dataset.t,'İzleyici',b.dataset.k==='1'?S.big:SMALL);
 });
 $('#slots').addEventListener('change',e=>{
   const inp=e.target;if(!(inp instanceof HTMLInputElement)||!inp.files||!inp.files[0])return;
@@ -587,7 +590,7 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='h'){btnSet.hidden=!btnSet.hidden;if(btnSet.hidden)panel.hidden=true;return}
   let i=KEYS_S.indexOf(k);
-  if(i>=0){addGoals(i,'İzleyici',1);return}
+  if(i>=0){addGoals(i,'İzleyici',SMALL);return}
   i=KEYS_B.indexOf(k);
   if(i>=0)addGoals(i,'İzleyici',S.big);
 });
@@ -644,7 +647,40 @@ demoLoop();
       }else{unk.set(k,{name:(m.name||'adsız')+' (no '+m.id+')',count:n});renderUnk()}
       return;
     }
-    addGoals(hit[0],m.user||'İzleyici',n*(hit[1]?S.big:1),{avatar:m.avatar});
+    addGoals(hit[0],m.user||'İzleyici',n*(hit[1]?S.big:SMALL),{avatar:m.avatar});
+  }
+
+  /* yorum: takım adını yazan o takıma 1 gol atar (kişi başı 3 saniyede bir) */
+  const WORDS=[
+    ['amed','amedspor','amd'],
+    ['beşiktaş','besiktas','bjk','kartal'],
+    ['galatasaray','gs','cimbom'],
+    ['fenerbahçe','fenerbahce','fener','fb'],
+    ['trabzonspor','trabzon','ts']
+  ];
+  const plain=s=>String(s||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ç/g,'c');
+  const lastChat=new Map();
+  const fan=new Map(),likes=new Map(); /* kişinin son yazdığı takım ve biriken beğenisi */
+  const idOf=m=>m.uid||m.user||'İzleyici';
+  function keep(map,k,v){map.delete(k);map.set(k,v);if(map.size>5000)map.delete(map.keys().next().value)}
+  function onLike(m){
+    const id=idOf(m),t=fan.get(id);
+    if(t===undefined||S.phase!=='play')return;
+    const sum=(likes.get(id)||0)+Math.max(0,Math.min(1000,Math.trunc(+m.count)||0));
+    keep(likes,id,sum%10);
+    if(sum>=10)addGoals(t,m.user||'İzleyici',Math.floor(sum/10),{avatar:m.avatar});
+  }
+  function onChat(m){
+    const words=plain(m.text).split(/[^a-z0-9ğöü]+/);
+    const found=WORDS.map((l,i)=>l.some(w=>words.includes(plain(w)))?i:-1).filter(i=>i>=0);
+    if(found.length!==1)return;
+    keep(fan,idOf(m),found[0]);
+    if(S.phase!=='play')return;
+    const who=m.user||'İzleyici',now=Date.now();
+    if(now-(lastChat.get(who)||0)<3000)return;
+    lastChat.set(who,now);
+    if(lastChat.size>3000)lastChat.delete(lastChat.keys().next().value);
+    addGoals(found[0],who,1,{avatar:m.avatar});
   }
 
   function status(m){
@@ -666,7 +702,7 @@ demoLoop();
     ws.onopen=()=>{wait=1000;tag.textContent='SUNUCUYA BAĞLANDI'};
     ws.onmessage=ev=>{
       let m;try{m=JSON.parse(ev.data)}catch(_){return}
-      if(m.type==='status')status(m);else if(m.type==='gift')onGift(m);
+      if(m.type==='status')status(m);else if(m.type==='gift')onGift(m);else if(m.type==='chat')onChat(m);else if(m.type==='like')onLike(m);
     };
     ws.onclose=()=>{tag.hidden=false;tag.textContent='SUNUCUYA ULAŞILAMIYOR, YENİDEN DENENİYOR';setTimeout(open,wait);wait=Math.min(wait*2,15000)};
     ws.onerror=()=>{try{ws.close()}catch(_){}};
