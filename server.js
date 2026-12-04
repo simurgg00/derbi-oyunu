@@ -119,6 +119,29 @@ function onGift(raw) {
   console.log(`hediye: ${g.name || g.id} x${n} (${g.user})`);
 }
 
+/* yorum ve beğeniler: takımı oyun sayfası seçer */
+function who(d) {
+  const u = d.user || {};
+  return {
+    uid: String(d.userId ?? u.userId ?? d.uniqueId ?? u.uniqueId ?? ''),
+    user: d.nickname || u.nickname || d.uniqueId || u.uniqueId || 'İzleyici',
+    avatar:
+      d.profilePictureUrl ||
+      u.profilePicture?.url?.[0] ||
+      u.profilePicture?.urls?.[0] ||
+      u.profilePictureUrl ||
+      '',
+  };
+}
+function onChat(d) {
+  const text = String(d.comment || d.content || '').slice(0, 150);
+  if (text) broadcast({ type: 'chat', text, ...who(d) });
+}
+function onLike(d) {
+  const count = Number(d.likeCount ?? d.count) || 0;
+  if (count > 0) broadcast({ type: 'like', count, ...who(d) });
+}
+
 /* TikTok bağlantısı, kopunca yeniden dener */
 let conn = null;
 let timer = null;
@@ -147,6 +170,8 @@ function start() {
   conn = new Conn(USER, opts);
   setStatus('connecting');
   conn.on('gift', onGift);
+  conn.on('chat', onChat);
+  conn.on('like', onLike);
   conn.on('streamEnd', () => {
     setStatus('offline', 'yayın bitti');
     later();
