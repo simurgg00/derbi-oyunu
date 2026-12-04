@@ -111,6 +111,15 @@ h1{margin:0;font:400 42px/.95 var(--f-display);text-transform:uppercase;letter-s
 .lrow .arr{color:var(--muted)}
 .lrow .val{font:400 16px/1 var(--f-display);letter-spacing:.04em;color:var(--gold)}
 
+/* yorum ve beğeni çağrısı */
+.cta{display:flex;flex-direction:column;gap:6px;padding:0 4px}
+.cta>div{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:10px;padding:7px 8px;border:2px solid #fff;animation:ctaPulse 1.2s ease-in-out infinite}
+.cta span{flex:1;min-width:0;font:800 17px/1.05 var(--f-body)}
+.cta b{flex:none;font:400 18px/1 var(--f-display);white-space:nowrap;border-radius:6px;padding:4px 6px;background:#070b16;color:#fff}
+.cta .cta-c{background:#f5c542;color:#070b16}
+.cta .cta-l{background:#e11d48;color:#fff;animation-delay:.6s}
+@keyframes ctaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 rgba(255,255,255,0)}50%{transform:scale(1.025);box-shadow:0 0 14px rgba(255,255,255,.65)}}
+
 /* taraftarlar */
 .sup-h{margin:6px 0 0;text-align:center;color:var(--gold);font:800 15px/1 var(--f-body);letter-spacing:.14em}
 .sups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-height:104px}
@@ -255,8 +264,10 @@ body.yatay #btnFull{right:110px!important}
   <div class="legend">
     <div class="lrow" id="lgS"></div>
     <div class="lrow" id="lgB"></div>
-    <div class="lrow"><span style="font-size:14px;white-space:nowrap">Yoruma takımını yaz</span><span class="arr">→</span><span class="val" style="white-space:nowrap">1 GOL</span></div>
-    <div class="lrow"><span style="font-size:14px;white-space:nowrap">Sonra 10 beğeni at</span><span class="arr">→</span><span class="val" style="white-space:nowrap">1 GOL</span></div>
+  </div>
+  <div class="cta">
+    <div class="cta-c"><span>💬 YORUMA<br>TAKIMINI YAZ</span><b>+1 GOL</b></div>
+    <div class="cta-l"><span>🤍 SONRA<br>10 BEĞENİ AT</span><b>+1 GOL</b></div>
   </div>
   <h2 class="sup-h">TURUN TARAFTARLARI</h2>
   <div class="sups" id="sups"></div>
